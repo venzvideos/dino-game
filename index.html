@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dinosaur Game Demo</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#f7f7f7;
+    font-family:Arial;
+}
+
+canvas{
+    display:block;
+    margin:auto;
+    background:white;
+}
+
+#score{
+    position:absolute;
+    top:10px;
+    left:20px;
+    font-size:24px;
+}
+
+#gameover{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    display:none;
+    text-align:center;
+    font-size:40px;
+}
+</style>
+
+</head>
+<body>
+
+<div id="score">0</div>
+
+<div id="gameover">
+GAME OVER<br>
+Press R to Restart
+</div>
+
+<canvas id="game" width="900" height="250"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let dino={
+    x:80,
+    y:180,
+    w:40,
+    h:50,
+    velocity:0,
+    jumping:false
+};
+
+let cactus=[];
+let score=0;
+let speed=6;
+let gameOver=false;
+
+function spawn(){
+
+cactus.push({
+    x:900,
+    y:180,
+    w:25,
+    h:50
+});
+
+}
+
+setInterval(()=>{
+if(!gameOver)
+spawn();
+},1500);
+
+document.addEventListener("keydown",e=>{
+
+if((e.code==="Space" || e.code==="ArrowUp") && !dino.jumping){
+
+dino.velocity=-14;
+dino.jumping=true;
+
+}
+
+if(e.key==="r"||e.key==="R"){
+location.reload();
+}
+
+});
+
+function collide(a,b){
+
+return(
+a.x<b.x+b.w &&
+a.x+a.w>b.x &&
+a.y<b.y+b.h &&
+a.y+a.h>b.y
+);
+
+}
+
+function update(){
+
+ctx.clearRect(0,0,900,250);
+
+ctx.fillStyle="black";
+
+ctx.fillRect(0,230,900,3);
+
+dino.velocity+=0.8;
+
+dino.y+=dino.velocity;
+
+if(dino.y>=180){
+
+dino.y=180;
+dino.velocity=0;
+dino.jumping=false;
+
+}
+
+ctx.fillRect(dino.x,dino.y,dino.w,dino.h);
+
+for(let i=0;i<cactus.length;i++){
+
+cactus[i].x-=speed;
+
+ctx.fillRect(
+cactus[i].x,
+cactus[i].y,
+cactus[i].w,
+cactus[i].h
+);
+
+if(collide(dino,cactus[i])){
+
+gameOver=true;
+
+}
+
+}
+
+cactus=cactus.filter(c=>c.x>-50);
+
+if(!gameOver){
+
+score++;
+
+speed+=0.0005;
+
+document.getElementById("score").innerHTML=Math.floor(score/5);
+
+requestAnimationFrame(update);
+
+}else{
+
+document.getElementById("gameover").style.display="block";
+
+}
+
+}
+
+update();
+
+</script>
+
+</body>
+</html>
